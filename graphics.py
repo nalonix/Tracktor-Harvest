@@ -52,8 +52,6 @@ def main():
     high_score = 0
 
     while True:
-        dt = clock.tick(60) / 1000.0
-        
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()

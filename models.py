@@ -67,7 +67,7 @@ class Tractor:
         rad = math.radians(self.angle)
         self.x += math.sin(rad) * self.speed
         self.z += math.cos(rad) * self.speed
-        # self.speed *= 0.95
+        # self.speed *= 0.5
 
     def get_header_pos(self):
         rad = math.radians(self.angle)
