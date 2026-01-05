@@ -17,6 +17,7 @@ STORE_COLOR = (0.2, 0.4, 0.8)
 ROOF_COLOR = (0.5, 0.3, 0.2)
 WHITE = (1, 1, 1)
 BLACK = (0, 0, 0)
+BRIGHT_GREEN = (0.0, 1.0, 0.0)
 
 #  Gameplay 
 TRACTOR_CAPACITY = 15

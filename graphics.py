@@ -38,6 +38,7 @@ def main():
     wheat_tex = load_texture('assets/wheatstrand.png')
     dirt_tex = load_texture('assets/dirt.png', wrap_mode=GL_REPEAT, generate_mipmaps=True)
     art_tex = load_texture('assets/art.jpg')
+    stack_tex = load_texture('assets/wheatstack.jpg')
     
     tractor = Tractor()
     field = WheatField(texture_id=wheat_tex)
@@ -47,6 +48,8 @@ def main():
     state = STATE_MENU
     start_time = 0
     timer_remaining = GAME_DURATION
+    
+    high_score = 0
 
     while True:
         dt = clock.tick(60) / 1000.0
@@ -63,6 +66,7 @@ def main():
                         tractor = Tractor()
                         field = WheatField(texture_id=wheat_tex)
                         timer_remaining = GAME_DURATION
+                        stores = [Store(-30, -30), Store(30, 30)]
                 elif state == STATE_GAME_OVER:
                     if event.key == pygame.K_SPACE:
                         state = STATE_MENU
@@ -73,7 +77,10 @@ def main():
             if keys[pygame.K_RIGHT]: tractor.angle -= 3
             if keys[pygame.K_UP]: tractor.speed = 0.5
             elif keys[pygame.K_DOWN]: tractor.speed = -0.3
-            else: tractor.speed *= 0.9
+            else: tractor.speed *= 0.98
+            
+            if abs(tractor.speed) <= 0.05:
+                tractor.speed = 0
             
             tractor.update()
             field.check_collision(tractor)
@@ -81,12 +88,14 @@ def main():
             # Check for deposit at stores
             for s in stores:
                 if s.is_close(tractor.x, tractor.z) and tractor.collected > 0:
+                    s.deposit_harvest(tractor.collected)
                     tractor.total_score += tractor.collected
                     tractor.collected = 0
             
             timer_remaining = GAME_DURATION - (pygame.time.get_ticks() - start_time) / 1000.0
             if timer_remaining <= 0:
                 timer_remaining = 0
+                high_score = max(high_score, tractor.total_score)
                 state = STATE_GAME_OVER
 
         # Camera Setup
@@ -154,7 +163,7 @@ def main():
             glEnd()
             glDisable(GL_TEXTURE_2D)
 
-            for s in stores: s.draw()
+            for s in stores: s.draw(texture_id=stack_tex)
             tractor.draw()
             field.draw(tractor.angle)
             
@@ -174,7 +183,8 @@ def main():
             draw_text("TRACTOR HARVEST MASTERY", (SCREEN_WIDTH//2 - 400, SCREEN_HEIGHT//2 + 50), font_large, BLACK)
             draw_text("Press SPACE to Start Harvesting!", (SCREEN_WIDTH//2 - 200, SCREEN_HEIGHT//2 - 50), font_small, BLACK)
             draw_text("Use ARROW KEYS to drive", (SCREEN_WIDTH//2 - 150, SCREEN_HEIGHT//2 - 100), font_small, BLACK)
-
+            draw_text("High Score: " + str(high_score), (SCREEN_WIDTH//2 - 100, SCREEN_HEIGHT//2 - 150), font_small, BLACK)
+ 
         if state == STATE_GAME_OVER:
             draw_text("GAME OVER", (SCREEN_WIDTH//2 - 150, SCREEN_HEIGHT//2 + 50), font_large, BLACK)
             draw_text(f"Final Score: {tractor.total_score}", (SCREEN_WIDTH//2 - 100, SCREEN_HEIGHT//2 - 20), font_small)

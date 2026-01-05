@@ -2,35 +2,49 @@ import math
 import random
 from OpenGL.GL import *
 from constants import (WHEAT_COUNT, FIELD_SIZE, STORE_COLOR, ROOF_COLOR, 
-                       WHITE, TRACTOR_RED, TRACTOR_GLASS, METAL_GREY, WHEAT_YELLOW, TRACTOR_CAPACITY)
-from utils import draw_cube
+                       WHITE, TRACTOR_RED, TRACTOR_GLASS, METAL_GREY, WHEAT_YELLOW, TRACTOR_CAPACITY, BRIGHT_GREEN)
+from utils import draw_cube, draw_textured_cube
 
 class Store:
     def __init__(self, x, z):
         self.x = x
         self.z = z
-        self.size = 5.0
+        self.size = 6.0
+        self.stacks = [] # List of (rel_x, rel_z, rotation)
 
-    def draw(self):
+    def deposit_harvest(self, count):
+        for _ in range(count):
+            # Random position within the square zone
+            rx = random.uniform(-self.size/2 + 0.5, self.size/2 - 0.5)
+            rz = random.uniform(-self.size/2 + 0.5, self.size/2 - 0.5)
+            rot = random.uniform(0, 360)
+            self.stacks.append((rx, rz, rot))
+
+    def draw(self, texture_id=None):
         glPushMatrix()
-        glTranslatef(self.x, self.size/2, self.z)
-        # Main building
-        glPushMatrix()
-        glScalef(self.size, self.size, self.size)
-        draw_cube(STORE_COLOR)
-        glPopMatrix()
-        # Roof
-        glPushMatrix()
-        glTranslatef(0, self.size/2 + 1, 0)
-        glScalef(self.size + 1, 2.0, self.size + 1)
-        draw_cube(ROOF_COLOR)
-        glPopMatrix()
-        # Sign
-        glPushMatrix()
-        glTranslatef(0, self.size + 1, self.size/2 + 0.1)
-        glScalef(2, 1, 0.1)
-        draw_cube(WHITE)
-        glPopMatrix()
+        glTranslatef(self.x, 0, self.z)
+        
+        # Draw bright green outline square zone
+        glDisable(GL_LIGHTING)
+        glColor3f(*BRIGHT_GREEN)
+        glLineWidth(3.0)
+        glBegin(GL_LINE_LOOP)
+        glVertex3f(-self.size/2, 0.05, -self.size/2)
+        glVertex3f( self.size/2, 0.05, -self.size/2)
+        glVertex3f( self.size/2, 0.05,  self.size/2)
+        glVertex3f(-self.size/2, 0.05,  self.size/2)
+        glEnd()
+        glLineWidth(1.0)
+        glEnable(GL_LIGHTING)
+
+        # Draw wheat stacks
+        for stack in self.stacks:
+            glPushMatrix()
+            glTranslatef(stack[0], 0.25, stack[1])
+            glRotatef(stack[2], 0, 1, 0)
+            draw_textured_cube(texture_id, size=0.5)
+            glPopMatrix()
+
         glPopMatrix()
 
     def is_close(self, x, z):
@@ -53,7 +67,7 @@ class Tractor:
         rad = math.radians(self.angle)
         self.x += math.sin(rad) * self.speed
         self.z += math.cos(rad) * self.speed
-        self.speed *= 0.95
+        # self.speed *= 0.95
 
     def get_header_pos(self):
         rad = math.radians(self.angle)

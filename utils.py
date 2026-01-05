@@ -157,6 +157,56 @@ def draw_cube(color, transparent=False):
         glDepthMask(GL_TRUE)
         glDisable(GL_BLEND)
 
+def draw_textured_cube(texture_id, size=1.0):
+    if texture_id is None:
+        draw_cube(WHITE)
+        return
+        
+    glEnable(GL_TEXTURE_2D)
+    glBindTexture(GL_TEXTURE_2D, texture_id)
+    glColor3f(1, 1, 1)
+    
+    half = size / 2.0
+    glBegin(GL_QUADS)
+    # Front Face
+    glNormal3f(0.0, 0.0, 1.0)
+    glTexCoord2f(0, 0); glVertex3f(-half, -half,  half)
+    glTexCoord2f(1, 0); glVertex3f( half, -half,  half)
+    glTexCoord2f(1, 1); glVertex3f( half,  half,  half)
+    glTexCoord2f(0, 1); glVertex3f(-half,  half,  half)
+    # Back Face
+    glNormal3f(0.0, 0.0, -1.0)
+    glTexCoord2f(1, 0); glVertex3f(-half, -half, -half)
+    glTexCoord2f(1, 1); glVertex3f(-half,  half, -half)
+    glTexCoord2f(0, 1); glVertex3f( half,  half, -half)
+    glTexCoord2f(0, 0); glVertex3f( half, -half, -half)
+    # Top Face
+    glNormal3f(0.0, 1.0, 0.0)
+    glTexCoord2f(0, 1); glVertex3f(-half,  half, -half)
+    glTexCoord2f(0, 0); glVertex3f(-half,  half,  half)
+    glTexCoord2f(1, 0); glVertex3f( half,  half,  half)
+    glTexCoord2f(1, 1); glVertex3f( half,  half, -half)
+    # Bottom Face
+    glNormal3f(0.0, -1.0, 0.0)
+    glTexCoord2f(1, 1); glVertex3f(-half, -half, -half)
+    glTexCoord2f(0, 1); glVertex3f( half, -half, -half)
+    glTexCoord2f(0, 0); glVertex3f( half, -half,  half)
+    glTexCoord2f(1, 0); glVertex3f(-half, -half,  half)
+    # Right face
+    glNormal3f(1.0, 0.0, 0.0)
+    glTexCoord2f(1, 0); glVertex3f( half, -half, -half)
+    glTexCoord2f(1, 1); glVertex3f( half,  half, -half)
+    glTexCoord2f(0, 1); glVertex3f( half,  half,  half)
+    glTexCoord2f(0, 0); glVertex3f( half, -half,  half)
+    # Left Face
+    glNormal3f(-1.0, 0.0, 0.0)
+    glTexCoord2f(0, 0); glVertex3f(-half, -half, -half)
+    glTexCoord2f(1, 0); glVertex3f(-half, -half,  half)
+    glTexCoord2f(1, 1); glVertex3f(-half,  half,  half)
+    glTexCoord2f(0, 1); glVertex3f(-half,  half, -half)
+    glEnd()
+    glDisable(GL_TEXTURE_2D)
+
 def draw_skybox(texture_id):
     if texture_id is None: return
     glDisable(GL_LIGHTING) 
